@@ -31,12 +31,14 @@ class TicketButton(discord.ui.Button):
         self.callback_func = callback_func
 
     async def callback(self, interaction: discord.Interaction):
-        log.info("Create ticket")
+        log.info(f"{interaction.user.id} created a ticket")
         await self.callback_func(interaction)
 
 
 class Tickets(commands.Cog):
     def __init__(self, bot):
+        if TICKET_CHANNELID == "":
+            log.warn("TICKET_CHANNELID not set - exiting")
         self.bot = bot
 
     async def __create_button_view(self):
