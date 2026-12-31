@@ -23,14 +23,16 @@ class TicketButtonView(discord.ui.View):
 
 
 class TicketButton(discord.ui.Button):
-    def __init__(self):
+    def __init__(self, callback_func):
         super().__init__(
             label="Create ticket",
             style=discord.ButtonStyle.primary
         )
+        self.callback_func = callback_func
 
     async def callback(self, interaction: discord.Interaction):
-        log.info("create channel")
+        log.info("Create ticket")
+        await self.callback_func(interaction)
 
 
 class Tickets(commands.Cog):
@@ -38,12 +40,30 @@ class Tickets(commands.Cog):
         self.bot = bot
 
     async def __create_button_view(self):
-        button = TicketButton()
+        button = TicketButton(self.__create_ticket_thread)
         buttonview = TicketButtonView()
 
         buttonview.add_item(button)
 
         return buttonview
+
+    async def __create_ticket_thread(self, interaction: discord.Interaction):
+        parent = interaction.channel
+
+        thread = await parent.create_thread(
+                name=f"{interaction.user.display_name}", # TODO: add counter or so
+                type=discord.ChannelType.private_thread,
+                invitable=False,
+                reason="Create ticket",
+        )
+        
+        await thread.add_user(interaction.user)
+        await thread.send("Please explain your issue here. A moderator will be with you as soon as possible.")
+        
+        await interaction.response.send_message(
+                f"You can find your ticket here: {thread.mention}.",
+                ephemeral=True,
+        )
 
     @app_commands.command(
         name="admin_ticket_message_create",
@@ -60,6 +80,11 @@ class Tickets(commands.Cog):
                 content=MESSAGE_TEXT,
                 view=buttonview
             )
+            await interaction.response.send_message(
+                "Button and stuff created :white_check_mark:",
+                ephemeral=True,
+            )
+
         except Exception as e:
             log.error(e)
 

@@ -1,0 +1,14 @@
+make button permanent
+make sure button action works
+  create channel
+    (is it possible to use private threads?)
+  set correct channel perms
+  (send explanetory message)
+  (ping mods)
+ticket actions
+  mods - claim
+  member,mods - close
+    prevents message sending/reacting/...
+  mods/admins - delete
+    (add transcript to ticket log/db !GDPR!)
+(allow to select different ticket templates/types before pressing the button e.g. in a dropdown)
