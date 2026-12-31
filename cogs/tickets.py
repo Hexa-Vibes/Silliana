@@ -11,6 +11,7 @@ from logger import Logger
 log = Logger("TICKETS")
 
 TICKET_CHANNELID = int(getenv("TICKET_CHANNELID"))
+MOD_ROLEID = int(getenv("MOD_ROLEID"))
 
 class TicketControls(discord.ui.View):
     def __init__(self):
@@ -22,9 +23,18 @@ class TicketControls(discord.ui.View):
         custom_id="tickets:claim:v1",
     )
     async def claim_ticket(self, interaction, button):
+        if not any(
+            role.id == MOD_ROLEID for role in interaction.user.roles
+        ):
+            await interaction.response.send_message(
+                    ":x: Only moderators can claim tickets",
+                    ephemeral=True
+            )
+            return
         if "-" in interaction.channel.name:
             await interaction.response.send_message(f":x: Another moderator has already claimed this ticket.", ephemeral=True)
             return
+
         await interaction.channel.edit(name=f"{interaction.user.display_name}-{interaction.channel.name}")
         await interaction.response.send_message(f"{interaction.user.mention} will be handling this ticket now.")
 
@@ -34,10 +44,18 @@ class TicketControls(discord.ui.View):
         custom_id="tickets:close:v1",
     )
     async def close_ticket(self, interaction, button):
-        await interaction.channel.edit(locked=True)
-        await interaction.response.send_message(
-            "This ticket has been closed."
-        )
+        if interaction.channel.archived == True:
+            return
+        if interaction.channel.locked == True:
+            await interaction.channel.edit(locked=False)
+            await interaction.response.send_message(
+                "This ticket has been reopened."
+            )
+        else:
+            await interaction.channel.edit(locked=True)
+            await interaction.response.send_message(
+                "This ticket has been closed."
+            )
 
     @discord.ui.button(
         label="Archive",
@@ -45,6 +63,15 @@ class TicketControls(discord.ui.View):
         custom_id="tickets:archive:v1",
     )
     async def archive_ticket(self, interaction, button):
+        if not any(
+            role.id == MOD_ROLEID for role in interaction.user.roles
+        ):
+            await interaction.response.send_message(
+                    ":x: Only moderators can archive tickets",
+                    ephemeral=True
+            )
+            return
+
         await interaction.response.send_message(
             "This ticket will be archived now."
         )

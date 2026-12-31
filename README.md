@@ -31,5 +31,9 @@ $ {venv python path} -m pip install -r requirements.txt
 $ python3 silliana.py
 ```
 
+### Permissions
+#### Tickets
+The bot will need the `manage_threads` permission in the ticket channel.
+
 ### Contribution
 Guidelines TBD
