@@ -16,6 +16,29 @@ Create a ticket with the moderation team, by clicking the button below
 
 TICKET_CHANNELID = int(getenv("TICKET_CHANNELID"))
 
+class TicketControls(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(
+        label="Close",
+        style=discord.ButtonStyle.secondary,
+        custom_id="tickets:close:v1",
+    )
+    async def close_ticket(self, interaction, button):
+        await interaction.response.send_message(
+            f"Closed {interaction.channel.name}.", ephemeral=True
+        )
+
+    @discord.ui.button(
+        label="Delete",
+        style=discord.ButtonStyle.danger,
+        custom_id="tickets:delete:v1",
+    )
+    async def delete_ticket(self, interaction, button):
+        await interaction.response.send_message(
+            "Deleting this ticket…", ephemeral=True
+        )
 
 class TicketButtonView(discord.ui.View):
     def __init__(self):
@@ -60,7 +83,7 @@ class Tickets(commands.Cog):
         )
         
         await thread.add_user(interaction.user)
-        await thread.send("Please explain your issue here. A moderator will be with you as soon as possible.")
+        await thread.send(content="Please explain your issue here. A moderator will be with you as soon as possible.", view=TicketControls())
         
         await interaction.response.send_message(
                 f"You can find your ticket here: {thread.mention}.",

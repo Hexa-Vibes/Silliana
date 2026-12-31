@@ -39,12 +39,14 @@ async def on_ready():
 
     # Add persistent views
     from cogs.forms import SubmissionButton
-
     bot.add_view(SubmissionButton())
-    from cogs.forms import PostedButton, SubmissionReviewButtons
 
+    from cogs.forms import PostedButton, SubmissionReviewButtons
     bot.add_view(SubmissionReviewButtons())
     bot.add_view(PostedButton())
+
+    from cogs.tickets import TicketControls
+    bot.add_view(TicketControls())
 
     # Sync slash commands automatically
     try:
