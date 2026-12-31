@@ -10,10 +10,6 @@ from logger import Logger
 
 log = Logger("TICKETS")
 
-MESSAGE_TEXT = """
-Create a ticket with the moderation team, by clicking the button below
-"""
-
 TICKET_CHANNELID = int(getenv("TICKET_CHANNELID"))
 
 class TicketControls(discord.ui.View):
@@ -21,24 +17,38 @@ class TicketControls(discord.ui.View):
         super().__init__(timeout=None)
 
     @discord.ui.button(
-        label="Close",
+        label="Claim",
+        style=discord.ButtonStyle.primary,
+        custom_id="tickets:claim:v1",
+    )
+    async def claim_ticket(self, interaction, button):
+        if "-" in interaction.channel.name:
+            await interaction.response.send_message(f":x: Another moderator has already claimed this ticket.", ephemeral=True)
+            return
+        await interaction.channel.edit(name=f"{interaction.user.display_name}-{interaction.channel.name}")
+        await interaction.response.send_message(f"{interaction.user.mention} will be handling this ticket now.")
+
+    @discord.ui.button(
+        label="Close/Reopen",
         style=discord.ButtonStyle.secondary,
         custom_id="tickets:close:v1",
     )
     async def close_ticket(self, interaction, button):
+        await interaction.channel.edit(locked=True)
         await interaction.response.send_message(
-            f"Closed {interaction.channel.name}.", ephemeral=True
+            "This ticket has been closed."
         )
 
     @discord.ui.button(
-        label="Delete",
+        label="Archive",
         style=discord.ButtonStyle.danger,
-        custom_id="tickets:delete:v1",
+        custom_id="tickets:archive:v1",
     )
-    async def delete_ticket(self, interaction, button):
+    async def archive_ticket(self, interaction, button):
         await interaction.response.send_message(
-            "Deleting this ticket…", ephemeral=True
+            "This ticket will be archived now."
         )
+        await interaction.channel.edit(locked=True,archived=True)
 
 class TicketButtonView(discord.ui.View):
     def __init__(self):
@@ -52,7 +62,7 @@ class TicketButtonView(discord.ui.View):
     # TODO log
     async def create_ticket(self, interaction: discord.Interaction, button):
         thread = await interaction.channel.create_thread(
-                name=f"{interaction.user.display_name}", # TODO: add counter or so
+                name=interaction.user.display_name.replace("-","_"), # TODO: add counter or so
                 type=discord.ChannelType.private_thread,
                 invitable=False,
                 reason="Create ticket",
@@ -82,7 +92,7 @@ class Tickets(commands.Cog):
     ):
         try:
             await interaction.channel.send(
-                content=MESSAGE_TEXT,
+                content="Create a ticket with the moderation team, by clicking the button below",
                 view=TicketButtonView()
             )
             await interaction.response.send_message(
