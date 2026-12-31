@@ -44,38 +44,14 @@ class TicketButtonView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-
-class TicketButton(discord.ui.Button):
-    def __init__(self, callback_func):
-        super().__init__(
-            label="Create ticket",
-            style=discord.ButtonStyle.primary
-        )
-        self.callback_func = callback_func
-
-    async def callback(self, interaction: discord.Interaction):
-        log.info(f"{interaction.user.id} created a ticket")
-        await self.callback_func(interaction)
-
-
-class Tickets(commands.Cog):
-    def __init__(self, bot):
-        if TICKET_CHANNELID == "":
-            log.warn("TICKET_CHANNELID not set - exiting")
-        self.bot = bot
-
-    async def __create_button_view(self):
-        button = TicketButton(self.__create_ticket_thread)
-        buttonview = TicketButtonView()
-
-        buttonview.add_item(button)
-
-        return buttonview
-
-    async def __create_ticket_thread(self, interaction: discord.Interaction):
-        parent = interaction.channel
-
-        thread = await parent.create_thread(
+    @discord.ui.button(
+           label="Create Ticket",
+           style=discord.ButtonStyle.primary,
+           custom_id="tickets:create:v1",
+    )
+    # TODO log
+    async def create_ticket(self, interaction: discord.Interaction, button):
+        thread = await interaction.channel.create_thread(
                 name=f"{interaction.user.display_name}", # TODO: add counter or so
                 type=discord.ChannelType.private_thread,
                 invitable=False,
@@ -90,6 +66,12 @@ class Tickets(commands.Cog):
                 ephemeral=True,
         )
 
+class Tickets(commands.Cog):
+    def __init__(self, bot):
+        if TICKET_CHANNELID == "":
+            log.warn("TICKET_CHANNELID not set - exiting")
+        self.bot = bot
+
     @app_commands.command(
         name="admin_ticket_message_create",
         description="Send the Message for ticket creation",
@@ -98,12 +80,10 @@ class Tickets(commands.Cog):
         self,
         interaction: discord.Interaction
     ):
-        buttonview = await self.__create_button_view()
-
         try:
             await interaction.channel.send(
                 content=MESSAGE_TEXT,
-                view=buttonview
+                view=TicketButtonView()
             )
             await interaction.response.send_message(
                 "Button and stuff created :white_check_mark:",

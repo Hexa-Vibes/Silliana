@@ -45,8 +45,9 @@ async def on_ready():
     bot.add_view(SubmissionReviewButtons())
     bot.add_view(PostedButton())
 
-    from cogs.tickets import TicketControls
+    from cogs.tickets import TicketControls, TicketButtonView
     bot.add_view(TicketControls())
+    bot.add_view(TicketButtonView())
 
     # Sync slash commands automatically
     try:
